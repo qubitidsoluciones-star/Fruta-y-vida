@@ -73,6 +73,21 @@ label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 4px}
 .err{color:#c93b2b;font-weight:700;font-size:.88rem;min-height:1.2em;margin:6px 0}
 .ok{text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+.card{cursor:pointer}
+#fi{position:fixed;inset:0;z-index:25;background:rgba(16,28,22,.7);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+#fi.open{opacity:1;visibility:visible}
+.fbox{width:100%;max-width:520px;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 0 calc(env(safe-area-inset-bottom,0px) + 14px);max-height:94%;overflow-y:auto;transform:translateY(100%);transition:transform .35s var(--sp)}
+#fi.open .fbox{transform:none}
+.fbar{display:flex;justify-content:space-between;align-items:center;padding:0 16px 10px;font-weight:800}
+.fbar button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);font:800 1.2rem sans-serif;cursor:pointer}
+#track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 16px}
+.big{height:min(52vh,380px);border-radius:20px;background:var(--soft);display:grid;place-items:center;font-size:5rem;overflow:hidden}
+.big img{width:100%;height:100%;object-fit:contain}
+.slide h3{font:800 1.4rem Fraunces,Georgia,serif;color:var(--sage);margin:12px 0 4px}
+.slide p{margin:0 0 8px;color:var(--muted)}
+.fbox>.btn{width:calc(100% - 32px);margin:8px 16px 0}
 </style>
 </head>
 <body>
@@ -89,7 +104,13 @@ label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 4px}
 <main id="menu"></main>
 <button id="fab" type="button"><span id="fq"></span><span id="ft"></span></button>
 <div id="ts" role="status"></div>
-<div id="lb" hidden role="dialog" aria-label="Foto ampliada, toca para cerrar"><img alt=""></div>
+<div id="fi" role="dialog" aria-modal="true" aria-label="Detalle del producto">
+  <div class="fbox">
+    <div class="fbar"><button type="button" id="fprev" aria-label="Anterior">‹</button><span id="fnum"></span><button type="button" id="fnext" aria-label="Siguiente">›</button><button type="button" id="fx" aria-label="Cerrar">✕</button></div>
+    <div id="track"></div>
+    <button class="btn alt" id="fver" type="button">Ver pedido</button>
+  </div>
+</div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Tu pedido">
   <div class="panel">
     <div id="v1">
@@ -265,9 +286,33 @@ $("#v2").onsubmit=function(e){
   cart={};render();show(3);beep(780);
   if(!w)location.href=url;
 };
-document.addEventListener("click",function(e){var f=e.target.closest(".foto");if(!f)return;var i=$("#lb img");i.src=f.firstChild.src;i.alt=f.firstChild.alt;$("#lb").hidden=false});
-$("#lb").onclick=function(){this.hidden=true};
-document.addEventListener("keydown",function(e){if(e.key==="Escape")$("#lb").hidden=true});
+var tr=$("#track");
+function pos(){return Math.round(tr.scrollLeft/(tr.clientWidth||1))}
+function num(){$("#fnum").textContent=(pos()+1)+" de "+tr.children.length}
+function ficha(card){
+  var cs=[].filter.call(card.parentNode.querySelectorAll(".card"),function(c){return !c.hidden});
+  tr.innerHTML="";
+  cs.forEach(function(c){
+    var d=document.createElement("div"),img=c.querySelector(".foto img"),box=document.createElement("div");
+    d.className="slide";box.className="big";
+    if(img){var i=new Image();i.loading="lazy";i.alt=img.alt;i.src=img.src;box.appendChild(i)}else box.textContent=c.querySelector(".tile span").textContent;
+    d.appendChild(box);
+    d.appendChild(c.querySelector("h3").cloneNode(true));
+    d.appendChild(c.querySelector("p").cloneNode(true));
+    c.querySelectorAll(".row").forEach(function(x){d.appendChild(x.cloneNode(true))});
+    tr.appendChild(d)});
+  $("#fi").classList.add("open");document.body.classList.add("lock");
+  tr.scrollLeft=cs.indexOf(card)*tr.clientWidth;num();render();
+}
+function cierra(){$("#fi").classList.remove("open");document.body.classList.remove("lock")}
+function mueve(n){tr.scrollBy({left:n*tr.clientWidth,behavior:"smooth"})}
+$("#menu").addEventListener("click",function(e){var c=e.target.closest(".card");if(c&&!e.target.closest(".ctl"))ficha(c)});
+tr.addEventListener("scroll",num,{passive:true});
+$("#fprev").onclick=function(){mueve(-1)};$("#fnext").onclick=function(){mueve(1)};
+$("#fx").onclick=cierra;$("#fi").onclick=function(e){if(e.target===this)cierra()};
+$("#fver").onclick=function(){cierra();show(1);open()};
+document.addEventListener("keydown",function(e){if(!$("#fi").classList.contains("open"))return;
+  if(e.key==="Escape")cierra();if(e.key==="ArrowLeft")mueve(-1);if(e.key==="ArrowRight")mueve(1)});
 load(store("fv_cart"));render();
 </script>
 </body>
