@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fruta y Vida, frutería y heladería</title>
+<meta property="og:title" content="Fruta y Vida · Frutería y heladería"><meta property="og:description" content="Arma tu pedido y envíalo por WhatsApp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#faf9ee;--nav:#f5f3e2;--card:#fff;--ink:#1b2922;--muted:#4a5a52;--sage:#2e5c48;--soft:#eaf2ee;--sagefg:#fff;--line:#dcd8c6;--shadow:0 3px 12px rgba(27,41,34,.07);--big:0 12px 30px rgba(27,41,34,.22);--tl:90%;--ts:48%;--sp:cubic-bezier(.22,1,.36,1);--bo:cubic-bezier(.34,1.56,.64,1);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#161e1a;--nav:#1b2520;--card:#212c26;--ink:#f4f5ed;--muted:#b8c7be;--sage:#8ec2a7;--soft:rgba(142,194,167,.14);--sagefg:#101c16;--line:#34443b;--tl:25%;--ts:28%}}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:68px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Nunito Sans",system-ui,sans-serif;padding-bottom:104px;-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden}
+.hero{background:linear-gradient(165deg,#efd0cf,#e6b3b2);color:#2b2020;padding:26px 20px 34px;border-radius:0 0 50% 50%/0 0 28px 28px;text-align:center;box-shadow:0 6px 20px rgba(201,138,136,.28)}
+.fr1{font-size:1.6rem;letter-spacing:.35em}
+h1{font:800 clamp(2.1rem,9vw,2.9rem)/1.05 Fraunces,Georgia,serif;margin:4px 0 0;color:#1d3b2e}
+.hero p{margin:6px 0 0;font-weight:700}
+.badge{display:inline-block;margin-top:12px;font-size:.84rem;font-weight:800;color:#1d3b2e;background:rgba(255,255,255,.8);padding:5px 14px;border-radius:99px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.acts a,.acts button{font-family:inherit;cursor:pointer;color:#1d3b2e;background:rgba(255,255,255,.55);border:1.5px solid #1d3b2e;border-radius:99px;padding:7px 14px;font-weight:800;font-size:.86rem;text-decoration:none}
+.sb{max-width:720px;margin:16px auto 0;padding:0 16px}
+input[type=search],input[type=text],input[type=tel],textarea{width:100%;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.sb input{border-radius:99px}
+.rcv{display:block;width:100%;margin-top:10px;padding:11px;border-radius:14px;border:1.5px dashed var(--sage);background:var(--soft);color:var(--sage);font:800 .92rem "Nunito Sans",sans-serif;cursor:pointer}
+[hidden]{display:none!important}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;gap:8px;overflow-x:auto;justify-content:safe center;padding:12px 16px;margin-top:12px;background:var(--nav);border-bottom:1px solid var(--line)}
+nav button{flex:none;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);border-radius:99px;padding:8px 15px;font:700 .88rem "Nunito Sans",sans-serif;cursor:pointer;transition:background-color .2s,transform .3s var(--bo)}
+nav button.on{background:var(--sage);color:var(--sagefg);transform:scale(1.05);box-shadow:0 5px 14px rgba(46,92,72,.38)}
+main{max-width:720px;margin:0 auto;padding:0 16px}
+h2{font:800 1.55rem Fraunces,Georgia,serif;margin:30px 0 14px;color:var(--sage)}
+.card{display:flex;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:13px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card.in{border-color:var(--sage);background:var(--soft)}
+.tile{flex:none;width:88px;height:88px;border-radius:16px;display:grid;place-items:center;font-size:2.4rem;background:hsl(var(--h) var(--ts) var(--tl))}
+.info{flex:1;min-width:0}
+h3{margin:0;font-size:1.05rem;font-weight:800}
+.info p{margin:3px 0 8px;font-size:.89rem;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px}
+.row+.row{border-top:1px dashed var(--line)}
+.row b{color:var(--sage)}
+.ctl{display:inline-flex;align-items:center;gap:6px}
+.ctl i{min-width:24px;text-align:center;font-style:normal;font-weight:800}
+.ctl button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--sage);background:var(--sage);color:var(--sagefg);font:800 1.3rem/1 sans-serif;cursor:pointer;transition:transform .14s var(--bo)}
+.ctl button:active{transform:scale(.85)}
+.ctl button[data-d="-1"]{background:var(--card);color:var(--sage)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #c98a88;outline-offset:2px}
+#fab{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:688px;margin:0 auto;z-index:20;display:flex;justify-content:space-between;border:0;border-radius:18px;padding:16px 22px;background:var(--sage);color:var(--sagefg);font:800 1.02rem "Nunito Sans",sans-serif;box-shadow:var(--big);cursor:pointer;transition:transform .34s var(--sp),opacity .25s;opacity:0;transform:translateY(120%);pointer-events:none}
+#fab.show{opacity:1;transform:none;pointer-events:auto}
+#ts{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:700;font-size:.88rem;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ts.on{opacity:1}
+#sheet{position:fixed;inset:0;z-index:30;background:rgba(16,28,22,.58);opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+#sheet.open{opacity:1;visibility:visible}
+.panel{position:absolute;left:0;right:0;bottom:0;max-width:720px;margin:0 auto;max-height:92%;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateY(100%);transition:transform .34s var(--sp);overscroll-behavior:contain}
+.open .panel{transform:none}
+.panel h2{margin:0 0 12px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:700}
+.line small,.note{color:var(--muted);font-weight:600;font-size:.86rem}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:1.22rem;margin:12px 0 4px}
+.btn{width:100%;border:1.5px solid var(--sage);border-radius:14px;padding:14px;background:var(--sage);color:var(--sagefg);font:800 1rem "Nunito Sans",sans-serif;cursor:pointer;margin-top:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.alt{background:var(--card);color:var(--sage)}
+.btn.red{background:transparent;color:#c93b2b;border-color:#c93b2b}
+.btn.red.arm{background:#c93b2b;color:#fff}
+label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 4px}
+.opts{display:flex;gap:8px}
+.opts label{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.err{color:#c93b2b;font-weight:700;font-size:.88rem;min-height:1.2em;margin:6px 0}
+.ok{text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="fr1" aria-hidden="true">🍓🍦🧇🥝</div>
+  <h1>Fruta y Vida</h1>
+  <p>Frutería y heladería</p>
+  <p>Calle 32 Sur # 22-45, barrio Quiroga<br>Lunes a sábado, 11 am a 9 pm</p>
+  <span class="badge" id="op"></span>
+  <div class="acts"><a href="https://wa.me/573013833399" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:+573013833399">📞 301 383 3399</a><a href="https://www.google.com/maps/search/?api=1&query=Calle+32+Sur+%2322-45%2C+Quiroga%2C+Bogot%C3%A1" target="_blank" rel="noopener">📍 Cómo llegar</a><button id="snd" type="button"></button></div>
+</header>
+<div class="sb"><input id="q" type="search" placeholder="Buscar: waffle, fresas, ensalada…" aria-label="Buscar productos"><button id="rcv" class="rcv" type="button" hidden>↩ Recuperar mi último pedido</button></div>
+<nav id="chips" aria-label="Categorías"></nav>
+<main id="menu"></main>
+<button id="fab" type="button"><span id="fq"></span><span id="ft"></span></button>
+<div id="ts" role="status"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Tu pedido">
+  <div class="panel">
+    <div id="v1">
+      <h2>Tu pedido</h2>
+      <div id="lines"></div>
+      <div class="tot"><span>Subtotal</span><span id="sub"></span></div>
+      <p class="note">El domicilio cuesta $3.000. Si recoges en el local, no se cobra.</p>
+      <button class="btn" id="go" type="button">Continuar</button>
+      <button class="btn alt" data-close type="button">Seguir pidiendo</button>
+      <button class="btn red" id="clr" type="button">Vaciar pedido</button>
+    </div>
+    <form id="v2" hidden novalidate>
+      <h2>Tus datos</h2>
+      <div class="opts">
+        <label><input type="radio" name="t" value="Domicilio" checked> Domicilio</label>
+        <label><input type="radio" name="t" value="Recoger en el local"> Recoger</label>
+      </div>
+      <label for="n">Nombre</label><input id="n" type="text" autocomplete="name" maxlength="60">
+      <label for="p">Celular</label><input id="p" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="3001234567">
+      <div id="ad">
+        <label for="a">Dirección</label><input id="a" type="text" autocomplete="street-address" maxlength="120">
+        <label for="r">Barrio o referencias</label><input id="r" type="text" maxlength="120">
+      </div>
+      <label for="o">Nota para el pedido</label><textarea id="o" rows="2" maxlength="200" placeholder="Sin queso, poca crema…"></textarea>
+      <label><input type="checkbox" id="ok"> Acepto el tratamiento de mis datos para gestionar este pedido.</label>
+      <div id="res"></div>
+      <div class="err" id="er" role="alert"></div>
+      <button class="btn" type="submit">Enviar pedido por WhatsApp</button>
+      <button class="btn alt" id="back" type="button">Volver al carrito</button>
+    </form>
+    <div id="v3" class="ok" hidden>
+      <h2>¡Listo! 🍓</h2>
+      <p class="note">Tu pedido quedó armado en WhatsApp. Envíalo allá para confirmarlo con Fruta y Vida.</p>
+      <button class="btn" data-close type="button">Hacer otro pedido</button>
+      <button class="btn alt" id="rec" type="button">¿No alcanzaste a enviarlo? Recuperar mi pedido</button>
+    </div>
+  </div>
+</div>
+<script>
+var WA="573013833399",DOM=3000,H=[11,21]; // H = horario en hora de Bogotá: AJÚSTALO
+var OFF=[]; // nombres de productos agotados
+// Producto: [nombre, descripción, precio o [[variante, precio]]]
+var C=[
+{n:"Ensaladas de frutas",e:"🥗",h:350,i:[
+["Sencilla","Ensalada de frutas con crema y queso",12000],
+["Sencilla con helado","Frutas, crema y queso, con una bola de helado y cereza",13500],
+["Natural, solo fruta","Kiwi, fresa, papaya y melón picados, sin lácteos",13500],
+["Junior","Porción pequeña con crema, queso y helado",8500],
+["Minisúper","Porción mediana con frutas, crema, queso y helado",9500],
+["Especial","Frutas, crema, queso, helado y una cereza",16000],
+["Súper especial","Porción grande con variedad de frutas, crema, queso, helado y decoración especial",18500],
+["Mixta","Frutas con crema, queso y bola de helado",15000],
+["Sensación","Frutas selectas, crema, queso, helado y decoraciones de colores",18500],
+["Tropical","Frutas tropicales con crema, queso y helado",16500],
+["Fruta y Vida","La más grande y completa: amplia variedad de frutas, queso, crema y helado",23500]]},
+{n:"Postres y especiales",e:"🍨",h:20,i:[
+["Banana split","Banano abierto con tres bolas de helado, crema batida, sirope, barquillo y cerezas",14500],
+["Fresas con crema","Fresas picadas cubiertas con crema",[["Pequeñas",10500],["Grandes",13500]]],
+["Fresas con crema y helado","Fresas picadas con crema, una bola de helado y cereza",15000],
+["Copa de helado","Bolas de helado con decoración básica",14000],
+["1/2 copa de helado","Porción reducida de la copa de helado",8500],
+["Copa de helado súper","Copa grande con frutas picadas y cereza",15000],
+["Rollo de helado","Helado en rollos con frutas picadas y salsa",14000],
+["Brownie con helado","Brownie tibio o frío con bola de helado, frutas y cereza",14000],
+["Waffle","Waffle horneado con helado, fresas, crema y cerezas",17500]]}
+];
+var $=function(s){return document.querySelector(s)},$$=function(s){return document.querySelectorAll(s)},L={},cart={},MAX=20;
+function fmt(n){return "$"+n.toLocaleString("es-CO")}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function ctl(){return '<button type="button" data-d="-1" aria-label="Quitar uno" hidden>−</button><i hidden></i><button type="button" data-d="1" aria-label="Agregar">+</button>'}
+$("#menu").innerHTML=C.map(function(c,ci){
+  return '<section id="c'+ci+'"><h2>'+c.n+'</h2>'+c.i.map(function(it,ii){
+    var vs=typeof it[2]==="number"?[["",it[2]]]:it[2],off=OFF.indexOf(it[0])>-1;
+    return '<article class="card" data-item="'+ci+'.'+ii+'"><div class="tile" style="--h:'+c.h+'" aria-hidden="true">'+c.e+'</div><div class="info"><h3>'+it[0]+'</h3><p>'+it[1]+'</p>'+vs.map(function(v,vi){
+      var k=ci+"."+ii+"."+vi;L[k]={n:it[0]+(v[0]?" ("+v[0]+")":""),p:v[1]};
+      return '<div class="row"><span>'+v[0]+' <b>'+fmt(v[1])+'</b></span>'+(off?'<em>Agotado</em>':'<span class="ctl" data-k="'+k+'">'+ctl()+'</span>')+'</div>'}).join("")+'</div></article>'}).join("")+'</section>'}).join("");
+$("#chips").innerHTML=C.map(function(c,i){return '<button type="button" data-s="c'+i+'">'+c.e+' '+c.n+'</button>'}).join("");
+$("#chips").onclick=function(e){var b=e.target.closest("button");if(b)document.getElementById(b.dataset.s).scrollIntoView()};
+function spy(){var id="c0";$$("main section").forEach(function(s){if(!s.hidden&&s.getBoundingClientRect().top<innerHeight*.3)id=s.id});
+  $$("#chips button").forEach(function(b){b.classList.toggle("on",b.dataset.s===id)})}
+addEventListener("scroll",spy,{passive:true});spy();
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+$("#q").oninput=function(){var t=norm(this.value.trim());
+  $$("main section").forEach(function(s){var n=0;s.querySelectorAll(".card").forEach(function(d){d.hidden=norm(d.textContent).indexOf(t)<0;if(!d.hidden)n++});s.hidden=!n});spy()};
+(function(){var z="America/Bogota",d=new Date();
+  var h=+new Intl.DateTimeFormat("en-US",{timeZone:z,hour:"numeric",hourCycle:"h23"}).format(d);
+  var dia=new Intl.DateTimeFormat("en-US",{timeZone:z,weekday:"short"}).format(d);
+  var f=function(x){return(x%12||12)+(x<12?" am":" pm")};
+  var hoy=dia!=="Sun",abre=hoy&&h<H[0]?"hoy":(dia==="Sat"?"el lunes":dia==="Sun"?"mañana":"mañana");
+  $("#op").textContent=hoy&&h>=H[0]&&h<H[1]?"● Abierto hasta las "+f(H[1]):"○ Cerrado ahora · abrimos "+abre+" a las "+f(H[0])})();
+function sum(){var t=0;for(var k in cart)t+=L[k].p*cart[k];return t}
+function isDom(){return $("input[name=t]:checked").value==="Domicilio"}
+function last(){var l=store("fv_last");return l&&l.c&&Date.now()-l.t<1800000?l:null}
+function load(o){cart={};for(var k in o)if(L[k]&&o[k]>0)cart[k]=Math.min(o[k],MAX)}
+function res(){var t=sum(),d=isDom()?DOM:0;$("#ad").hidden=!d;
+  $("#res").innerHTML='<div class="line"><span>Subtotal</span><span>'+fmt(t)+'</span></div><div class="line"><span>Domicilio</span><span>'+fmt(d)+'</span></div><div class="tot"><span>Total</span><span>'+fmt(t+d)+'</span></div>'}
+function render(){
+  var ks=Object.keys(cart),n=0;ks.forEach(function(k){n+=cart[k]});
+  $("#fab").classList.toggle("show",n>0);$("#fq").textContent="Ver pedido ("+n+")";$("#ft").textContent=$("#sub").textContent=fmt(sum());$("#ft").textContent=fmt(sum());
+  $("#lines").innerHTML=ks.map(function(k){return '<div class="line"><span>'+L[k].n+'<br><small>'+fmt(L[k].p)+' c/u</small></span><span class="ctl" data-k="'+k+'">'+ctl()+'</span></div>'}).join("")||'<p class="note">Aún no has agregado nada.</p>';
+  $$(".ctl").forEach(function(el){var q=cart[el.dataset.k]||0,m=el.children[0],c=el.children[1];m.hidden=c.hidden=!q;c.textContent=q});
+  $$(".card").forEach(function(d){d.classList.toggle("in",ks.some(function(k){return k.indexOf(d.dataset.item+".")===0}))});
+  $("#go").disabled=!ks.length;$("#clr").hidden=!ks.length;$("#rcv").hidden=!!ks.length||!last();
+  res();store("fv_cart",cart);
+}
+var tt;function toast(m){var e=$("#ts");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},1400)}
+var AC,snd=store("fv_snd")===true;
+function beep(f){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.0001,n+.15);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+.16)}catch(e){}}
+function sl(){$("#snd").textContent=snd?"🔊 Sonido":"🔇 Sonido"}
+sl();$("#snd").onclick=function(){snd=!snd;store("fv_snd",snd);sl();beep(660)};
+function show(n){[1,2,3].forEach(function(i){$("#v"+i).hidden=i!==n});$(".panel").scrollTop=0}
+function open(){$("#sheet").classList.add("open");document.body.classList.add("lock")}
+function close(){$("#sheet").classList.remove("open");document.body.classList.remove("lock")}
+$("#fab").onclick=function(){show(1);open()};
+$("#go").onclick=function(){show(2)};$("#back").onclick=function(){show(1)};
+$("#sheet").onclick=function(e){if(e.target===this||e.target.hasAttribute("data-close"))close()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-d]");if(!b)return;
+  var k=b.parentElement.dataset.k,d=+b.dataset.d,n=(cart[k]||0)+d;
+  if(n>MAX)return toast("Máximo "+MAX+" por producto");
+  if(n<=0)delete cart[k];else cart[k]=n;
+  render();beep(d>0?600:380);if(d>0)toast("Agregado ✓ "+L[k].n)});
+var ct;function disarm(){var c=$("#clr");clearTimeout(ct);c.classList.remove("arm");c.textContent="Vaciar pedido"}
+$("#clr").onclick=function(){if(!this.classList.contains("arm")){this.classList.add("arm");this.textContent="¿Seguro? Toca de nuevo para vaciar";ct=setTimeout(disarm,3000);return}
+  disarm();cart={};render();close();toast("Pedido vaciado")};
+function rec(){var l=last();if(!l)return;load(l.c);store("fv_last",null);render();show(1);open()}
+$("#rcv").onclick=$("#rec").onclick=rec;
+$$("input[name=t]").forEach(function(r){r.onchange=res});
+var cu=store("fv_cust")||{};["n","p","a","r"].forEach(function(i){if(cu[i])$("#"+i).value=cu[i]});
+$("#v2").onsubmit=function(e){
+  e.preventDefault();
+  var dom=isDom(),n=$("#n").value.trim(),tel=$("#p").value.replace(/\D/g,""),a=$("#a").value.trim(),r=$("#r").value.trim(),o=$("#o").value.trim();
+  function bad(m){$("#er").textContent=m}
+  if(!Object.keys(cart).length)return bad("Tu pedido está vacío.");
+  if(n.length<2)return bad("Escribe tu nombre.");
+  if(!/^(57)?3\d{9}$/.test(tel))return bad("Escribe un celular válido de 10 dígitos.");
+  if(dom&&a.length<5)return bad("Escribe la dirección de entrega.");
+  if(!$("#ok").checked)return bad("Acepta el tratamiento de datos para continuar.");
+  bad("");
+  var t=sum(),m="*Pedido Fruta y Vida*\n";
+  for(var k in cart)m+="• "+cart[k]+" x "+L[k].n+" — "+fmt(L[k].p*cart[k])+"\n";
+  m+="\nSubtotal: "+fmt(t)+(dom?"\nDomicilio: "+fmt(DOM):"")+"\n*Total: "+fmt(t+(dom?DOM:0))+"*\nEntrega: "+(dom?"Domicilio":"Recoger en el local")+"\nNombre: "+n+"\nCelular: "+tel;
+  if(dom)m+="\nDirección: "+a+(r?" ("+r+")":"");
+  if(o)m+="\nNota: "+o;
+  store("fv_cust",{n:n,p:tel,a:a,r:r});store("fv_last",{c:cart,t:Date.now()});
+  var url="https://wa.me/"+WA+"?text="+encodeURIComponent(m),w=window.open(url,"_blank");
+  cart={};render();show(3);beep(780);
+  if(!w)location.href=url;
+};
+load(store("fv_cart"));render();
+</script>
+</body>
+</html>
