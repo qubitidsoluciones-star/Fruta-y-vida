@@ -108,6 +108,10 @@ html{scroll-behavior:smooth}
 .card{transition:transform .15s,background-color .2s,border-color .2s}
 .card:active:not(:has(.ctl:active)){transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#v1,#v2,#v3{animation:none}}
+/* La miniatura crece */
+#fi.ya,#fi.ya .fbox{transition:none}
+::view-transition-group(foto){animation-duration:.32s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(foto),::view-transition-new(foto){height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -327,7 +331,22 @@ function ficha(card){
 }
 function cierra(){$("#fi").classList.remove("open");document.body.classList.remove("lock")}
 function mueve(n){tr.scrollBy({left:n*tr.clientWidth,behavior:"smooth"})}
-$("#menu").addEventListener("click",function(e){var c=e.target.closest(".card");if(c&&!e.target.closest(".ctl"))ficha(c)});
+$("#menu").addEventListener("click",function(e){var c=e.target.closest(".card");if(c&&!e.target.closest(".ctl"))abre(c)});
+var creciendo=false;
+function abre(c){
+  var mini=c.querySelector(".foto img"),fi=$("#fi");
+  if(!mini||!mini.complete||!document.startViewTransition||matchMedia("(prefers-reduced-motion:reduce)").matches)return ficha(c);
+  if(creciendo)return;creciendo=true;
+  var grande;mini.style.viewTransitionName="foto";
+  var vt=document.startViewTransition(function(){
+    mini.style.viewTransitionName="";fi.classList.add("ya");ficha(c);
+    grande=tr.children[pos()].querySelector("img");
+    if(!grande)return;
+    grande.loading="eager";grande.style.viewTransitionName="foto";
+    return grande.decode().catch(function(){});
+  });
+  vt.finished.catch(function(){}).then(function(){creciendo=false;mini.style.viewTransitionName="";if(grande)grande.style.viewTransitionName="";fi.classList.remove("ya")});
+}
 tr.addEventListener("scroll",num,{passive:true});
 $("#fprev").onclick=function(){mueve(-1)};$("#fnext").onclick=function(){mueve(1)};
 $("#fx").onclick=cierra;$("#fi").onclick=function(e){if(e.target===this)cierra()};
