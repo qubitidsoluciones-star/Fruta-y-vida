@@ -100,6 +100,14 @@ h1{color:#ffd23f}h1 span{color:#fff}
 .badge{background:#fff;color:#14532d}
 .acts a,.acts button{color:#fff;background:rgba(255,255,255,.12);border-color:#a5d86a}
 #fab{background:#c8322b;color:#fff}
+/* Transiciones */
+#sheet,#fi{transition:opacity .36s,visibility .36s}
+html{scroll-behavior:smooth}
+#v1,#v2,#v3{animation:entra .22s var(--sp)}
+@keyframes entra{from{opacity:0;transform:translateX(14px)}}
+.card{transition:transform .15s,background-color .2s,border-color .2s}
+.card:active:not(:has(.ctl:active)){transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#v1,#v2,#v3{animation:none}}
 </style>
 </head>
 <body>
@@ -326,6 +334,7 @@ $("#fx").onclick=cierra;$("#fi").onclick=function(e){if(e.target===this)cierra()
 $("#fver").onclick=function(){cierra();show(1);open()};
 document.addEventListener("keydown",function(e){if(!$("#fi").classList.contains("open"))return;
   if(e.key==="Escape")cierra();if(e.key==="ArrowLeft")mueve(-1);if(e.key==="ArrowRight")mueve(1)});
+document.addEventListener("touchstart",function(){},{passive:true});
 load(store("fv_cart"));render();
 </script>
 </body>
