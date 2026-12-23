@@ -416,6 +416,47 @@ fi.onclick=function(e){if(e.target===fi)cierra()};
 $("#fver").onclick=function(){cierra();show(1);open()};
 })();
 </script>
+<!-- Menú de secciones: ☰, flecha y seguimiento -->
+<style>
+#nw{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;align-items:center;margin-top:12px;background:var(--nav);border-bottom:1px solid var(--line)}
+#nw nav{position:relative;top:auto;flex:1;min-width:0;margin:0;border:0;scrollbar-width:none}
+#nw nav::-webkit-scrollbar{display:none}
+#todas,#mas{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);font:800 1.2rem sans-serif;cursor:pointer}
+#todas{margin-left:8px}#mas{margin-right:8px}
+#secs{position:fixed;inset:0;z-index:28;display:flex;align-items:flex-end;justify-content:center;background:rgba(16,28,22,.6);opacity:0;visibility:hidden;transition:opacity .36s,visibility .36s}
+#secs.open{opacity:1;visibility:visible}
+#secs>div{width:100%;max-width:520px;max-height:85%;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 18px)}
+#secs h2{margin:0 0 6px}
+</style>
+<script>
+(function(){
+var nav=$("#chips");
+nav.insertAdjacentHTML("beforebegin",'<div id="nw"><button type="button" id="todas" aria-label="Ver todas las secciones" hidden>☰</button><button type="button" id="mas" aria-label="Ver más secciones" hidden>›</button></div>');
+var nw=$("#nw"),todas=$("#todas"),mas=$("#mas");
+nw.insertBefore(nav,mas);
+document.body.insertAdjacentHTML("beforeend",'<div id="secs" role="dialog" aria-modal="true" aria-label="Secciones"><div><h2>Secciones</h2><div id="slist"></div><button type="button" class="btn alt" id="scerrar">Cerrar</button></div></div>');
+var secs=$("#secs"),actual;
+function flecha(){mas.hidden=todas.hidden||nav.scrollLeft+nav.clientWidth>=nav.scrollWidth-4}
+function medir(){todas.hidden=mas.hidden=true;todas.hidden=nav.scrollWidth<=nav.clientWidth+1;flecha();actual=null;seguir()}
+function seguir(){var on=nav.querySelector(".on");if(!on||on===actual)return;actual=on;
+  nav.scrollTo({left:on.offsetLeft-(nav.clientWidth-on.offsetWidth)/2,behavior:"smooth"})}
+function ver(v){secs.classList.toggle("open",v);document.body.classList.toggle("lock",v)}
+nav.addEventListener("scroll",flecha,{passive:true});
+addEventListener("scroll",seguir,{passive:true});
+addEventListener("resize",medir);
+mas.onclick=function(){nav.scrollBy({left:nav.clientWidth*.6,behavior:"smooth"})};
+todas.onclick=function(){
+  $("#slist").innerHTML=[].map.call(nav.children,function(b){return '<button type="button" class="btn'+(b.classList.contains("on")?'':' alt')+'" data-s="'+b.dataset.s+'">'+b.textContent+'</button>'}).join("");
+  ver(true)};
+secs.onclick=function(e){
+  var b=e.target.closest("button[data-s]");
+  if(b){ver(false);$("#q").value="";$("#q").dispatchEvent(new Event("input"));setTimeout(function(){document.getElementById(b.dataset.s).scrollIntoView()},80)}
+  else if(e.target===secs||e.target.id==="scerrar")ver(false)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&secs.classList.contains("open"))ver(false)});
+medir();
+if(document.fonts)document.fonts.ready.then(medir);
+})();
+</script>
 <!-- Aviso de búsqueda vacía y botón atrás del celular -->
 <p id="nada" class="pista" role="status" hidden>No encontramos ese producto. Prueba con otra palabra.</p>
 <script>
@@ -423,7 +464,7 @@ $("#fver").onclick=function(){cierra();show(1);open()};
 $("#menu").insertAdjacentElement("beforebegin",$("#nada"));
 $("#q").addEventListener("input",function(){$("#nada").hidden=!!$("main section:not([hidden])")});
 
-var capas=["#fi","#sheet"].map($),hondo=0,saltar=false;
+var capas=["#fi","#sheet","#secs"].map($),hondo=0,saltar=false;
 function abiertas(){return capas.filter(function(x){return x.classList.contains("open")})}
 function ajustar(){
   if(saltar)return;
@@ -439,7 +480,7 @@ addEventListener("popstate",function(){
   var a=abiertas(),s=a.filter(function(x){return x.id==="sheet"}).pop();
   if(!a.length)return;
   hondo--;
-  if(s)close();else $("#fx").click();
+  if(s)close();else if(a[0].id==="secs")$("#scerrar").click();else $("#fx").click();
 });
 })();
 </script>
