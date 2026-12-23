@@ -273,9 +273,9 @@ function beep(f){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webki
 function sl(){$("#snd").textContent=snd?"🔊 Sonido":"🔇 Sonido"}
 sl();$("#snd").onclick=function(){snd=!snd;store("fv_snd",snd);sl();beep(660)};
 function show(n){[1,2,3].forEach(function(i){$("#v"+i).hidden=i!==n});$(".panel").scrollTop=0}
-function open(){$("#sheet").classList.add("open");document.body.classList.add("lock")}
+function abrirHoja(){$("#sheet").classList.add("open");document.body.classList.add("lock")}
 function close(){$("#sheet").classList.remove("open");document.body.classList.remove("lock")}
-$("#fab").onclick=function(){show(1);open()};
+$("#fab").onclick=function(){show(1);abrirHoja()};
 $("#go").onclick=function(){show(2)};$("#back").onclick=function(){show(1)};
 $("#sheet").onclick=function(e){if(e.target===this||e.target.hasAttribute("data-close"))close()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
@@ -288,7 +288,7 @@ document.addEventListener("click",function(e){
 var ct;function disarm(){var c=$("#clr");clearTimeout(ct);c.classList.remove("arm");c.textContent="Vaciar pedido"}
 $("#clr").onclick=function(){if(!this.classList.contains("arm")){this.classList.add("arm");this.textContent="¿Seguro? Toca de nuevo para vaciar";ct=setTimeout(disarm,3000);return}
   disarm();cart={};render();close();toast("Pedido vaciado")};
-function rec(){var l=last();if(!l)return;load(l.c);store("fv_last",null);render();show(1);open()}
+function rec(){var l=last();if(!l)return;load(l.c);store("fv_last",null);render();show(1);abrirHoja()}
 $("#rcv").onclick=$("#rec").onclick=rec;
 $$("input[name=t]").forEach(function(r){r.onchange=res});
 var cu=store("fv_cust")||{};["n","p","a","r"].forEach(function(i){if(cu[i])$("#"+i).value=cu[i]});
@@ -351,7 +351,7 @@ function abre(c){
 tr.addEventListener("scroll",num,{passive:true});
 $("#fprev").onclick=function(){mueve(-1)};$("#fnext").onclick=function(){mueve(1)};
 $("#fx").onclick=cierra;$("#fi").onclick=function(e){if(e.target===this)cierra()};
-$("#fver").onclick=function(){cierra();show(1);open()};
+$("#fver").onclick=function(){cierra();show(1);abrirHoja()};
 document.addEventListener("keydown",function(e){if(!$("#fi").classList.contains("open"))return;
   if(e.key==="Escape")cierra();if(e.key==="ArrowLeft")mueve(-1);if(e.key==="ArrowRight")mueve(1)});
 document.addEventListener("touchstart",function(){},{passive:true});
@@ -414,7 +414,7 @@ cierra=function(){
 };
 $("#fx").onclick=cierra;
 fi.onclick=function(e){if(e.target===fi)cierra()};
-$("#fver").onclick=function(){cierra();show(1);open()};
+$("#fver").onclick=function(){cierra();show(1);abrirHoja()};
 })();
 </script>
 <!-- Menú de secciones: ☰, flecha y seguimiento -->
@@ -525,5 +525,9 @@ b.onclick=function(){
 };
 })();
 </script>
+<!-- Ajuste de tamaño de las fotos -->
+<style>
+.big{height:min(calc((min(100vw,520px) - 32px) * .75),44vh)}
+</style>
 </body>
 </html>
