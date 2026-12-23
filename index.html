@@ -356,5 +356,65 @@ document.addEventListener("keydown",function(e){if(!$("#fi").classList.contains(
 document.addEventListener("touchstart",function(){},{passive:true});
 load(store("fv_cart"));render();
 </script>
+<!-- Carrusel con lista de secciones: pegar justo antes de </body> -->
+<style>
+#fsec,#flist button{width:100%;min-height:44px;border:1.5px solid var(--sage);border-radius:14px;background:var(--card);color:var(--sage);font:800 .95rem "Nunito Sans",sans-serif;cursor:pointer}
+#fsw{padding:0 16px 10px}
+#flist button{display:flex;justify-content:space-between;align-items:center;padding:0 14px;margin-top:6px}
+#flist button[aria-current="true"]{background:var(--sage);color:var(--sagefg)}
+#fsig{margin:0;padding:10px 16px 0;text-align:center;color:var(--muted);font-weight:700;font-size:.86rem}
+</style>
+<script>
+(function(){
+var fi=$("#fi"),cards=[],secs=[],armando=false,original=ficha,cerrar=cierra;
+tr.insertAdjacentHTML("beforebegin",'<div id="fsw"><button type="button" id="fsec" aria-expanded="false"></button><div id="flist" hidden></div></div>');
+tr.insertAdjacentHTML("afterend",'<p id="fsig" hidden></p>');
+function titulo(s){return C[+s.id.slice(1)].e+" "+s.querySelector("h2").textContent}
+function visibles(s){return cards.filter(function(c){return c.parentNode===s})}
+function ir(i){tr.scrollTo({left:i*tr.clientWidth,behavior:"instant"})}
+function lista(ver){$("#flist").hidden=!ver;$("#fsec").setAttribute("aria-expanded",ver)}
+
+ficha=function(card){
+  cards=[].slice.call(document.querySelectorAll("main section:not([hidden]) .card:not([hidden])"));
+  secs=cards.map(function(c){return c.parentNode}).filter(function(s,i,a){return a.indexOf(s)===i});
+  var todo=document.createDocumentFragment();
+  armando=true;
+  secs.forEach(function(s){original(visibles(s)[0]);while(tr.firstChild)todo.appendChild(tr.firstChild)});
+  tr.appendChild(todo);
+  armando=false;
+  lista(false);ir(cards.indexOf(card));num();render();
+};
+
+num=function(){
+  var c=cards[pos()];if(armando||!c)return;
+  var s=c.parentNode,v=visibles(s),i=v.indexOf(c),sig=secs[secs.indexOf(s)+1];
+  $("#fnum").textContent=(i+1)+" de "+v.length;
+  $("#fsec").textContent=titulo(s)+" ▾";
+  $("#fsig").hidden=!(sig&&i===v.length-1);
+  if(sig)$("#fsig").textContent="Sigue: "+titulo(sig)+" →";
+};
+tr.addEventListener("scroll",num,{passive:true});
+
+$("#fsec").onclick=function(){
+  if(!$("#flist").hidden)return lista(false);
+  var actual=cards[pos()].parentNode;
+  $("#flist").innerHTML=secs.map(function(s,i){return '<button type="button" data-i="'+i+'" aria-current="'+(s===actual)+'"><span>'+titulo(s)+'</span><span>'+visibles(s).length+'</span></button>'}).join("");
+  lista(true);
+};
+$("#flist").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  ir(cards.indexOf(visibles(secs[+b.dataset.i])[0]));lista(false);num();
+};
+
+cierra=function(){
+  var abierto=fi.classList.contains("open"),c=cards[pos()];
+  lista(false);cerrar();
+  if(abierto&&c)c.scrollIntoView({block:"center",behavior:"instant"});
+};
+$("#fx").onclick=cierra;
+fi.onclick=function(e){if(e.target===fi)cierra()};
+$("#fver").onclick=function(){cierra();show(1);open()};
+})();
+</script>
 </body>
 </html>
