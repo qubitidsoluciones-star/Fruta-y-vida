@@ -528,6 +528,7 @@ addEventListener("popstate",function(){
 <p><b>Uso de la página:</b> sirve para consultar la carta y armar pedidos. Precios, disponibilidad y entrega los confirma el negocio por WhatsApp.</p>
 <p><b>Qué pedimos:</b> nombre, celular, dirección y referencias para domicilios, y la nota que escribas.</p>
 <p><b>Para qué:</b> solo para preparar, confirmar y entregar tu pedido.</p>
+<p><b>En tu celular:</b> se guarda tu último pedido para saludarte y ayudarte a repetirlo, y si llegaste por una invitación, para indicarlo en tu pedido. Puedes borrarlo cuando quieras.</p>
 <p><b>Dónde quedan:</b> en el chat de WhatsApp del negocio y en este celular. La página no tiene base de datos propia.</p>
 <p><b>Tus derechos:</b> puedes consultar, corregir o pedir que borren tus datos, y retirar tu autorización, escribiendo al WhatsApp del negocio.</p>
 <button type="button" id="borrar">Borrar mis datos de este celular</button></details>
@@ -545,7 +546,7 @@ $("#leer").onclick=function(){$("#sheet").classList.remove("open");document.body
 var b=$("#borrar"),armado;
 b.onclick=function(){
   if(!armado){armado=true;b.textContent="¿Seguro? Toca de nuevo para borrar";setTimeout(function(){armado=false;b.textContent="Borrar mis datos de este celular"},3000);return}
-  try{["cust","last","cart"].forEach(function(k){localStorage.removeItem("fv_"+k)})}catch(e){}
+  try{["cust","last","cart","prev","pausa","inv"].forEach(function(k){localStorage.removeItem("fv_"+k)})}catch(e){}
   location.reload();
 };
 })();
@@ -815,26 +816,74 @@ new MutationObserver(pedir).observe(tr,{childList:true});
 (function(){
 var VOTACION=false; // ponlo en true durante la semana 3
 var P=[["Pausa para dos","Minisúper",2,"https://qubitidsoluciones-star.github.io/Fruta-y-vida/pausa-dos.jpeg"],["Pausa para tres","Junior",3,"https://qubitidsoluciones-star.github.io/Fruta-y-vida/pausa-tres.jpeg"],["Para compartir","Fruta y Vida",1,"https://qubitidsoluciones-star.github.io/Fruta-y-vida/pausa-protagonista.jpeg"]];
-var marca=store("fv_pausa")===true;
+var SEMANA=7*864e5,URL_PAG="https://qubitidsoluciones-star.github.io/Fruta-y-vida/";
 function clave(n){for(var k in L)if(L[k].n===n)return k}
-function marcar(v){marca=v;store("fv_pausa",v)}
+// Combos agregados desde la campaña: {clave: cantidad mínima}
+function marcas(){var m=store("fv_pausa");return m&&typeof m==="object"?m:{}}
+function hayPausa(){var m=marcas();return Object.keys(m).some(function(k){return (cart[k]||0)>=m[k]})}
+// Invitados: quien entra por el enlace compartido queda marcado 7 días
+if(/[?&]inv=1/.test(location.search))store("fv_inv",Date.now());
+function invitado(){var t=store("fv_inv");return !!t&&Date.now()-t<SEMANA}
 P.forEach(function(p){
   var k=clave(p[1]);if(!k||OFF.indexOf(p[1])>-1)return;
   var d=document.createElement("div");d.className="pc";
   d.innerHTML='<div class="pf cuad"><span aria-hidden="true">🥗</span><img src="'+p[3]+'" alt="'+p[0]+'" loading="lazy" onerror="this.remove()"></div><strong>'+p[0]+'</strong><small>'+p[2]+' × '+p[1]+'</small><b>'+fmt(L[k].p*p[2])+'</b><button type="button" class="btn">Agregar</button>';
   d.querySelector("button").onclick=function(){
-    cart[k]=Math.min((cart[k]||0)+p[2],MAX);marcar(true);render();show(1);abrirHoja()};
+    cart[k]=Math.min((cart[k]||0)+p[2],MAX);var m=marcas();m[k]=p[2];store("fv_pausa",m);render();show(1);abrirHoja()};
   $("#pcombos").appendChild(d)});
-$("#pinvita").href="https://wa.me/?text="+encodeURIComponent("¿Hacemos la pausa de las 3? 🍓 Pidamos algo fresco en Fruta y Vida: https://qubitidsoluciones-star.github.io/Fruta-y-vida/");
+$("#pinvita").href="https://wa.me/?text="+encodeURIComponent("¿Hacemos la pausa de las 3? 🍓 Pidamos algo fresco en Fruta y Vida: "+URL_PAG+"?inv=1");
 if(VOTACION){$("#pvota").hidden=false;["Fresas","Kiwi"].forEach(function(f){
   $(".pvoto").insertAdjacentHTML("beforeend",'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent("PAUSA: mi voto es "+f)+'">'+f+'</a>')})}
-// Marca PAUSA en la nota del pedido, sin que el cliente la escriba
+
+// Al enviar: marcas en la nota y memoria del pedido
 document.addEventListener("submit",function(e){
-  if(e.target.id!=="v2"||!marca)return;
-  var o=$("#o"),antes=o.value;o.value=("PAUSA. "+antes).trim();
-  setTimeout(function(){o.value=antes},0)},true);
-new MutationObserver(function(){if(!Object.keys(cart).length)marcar(false)}).observe($("#fq"),{childList:true});
+  if(e.target.id!=="v2")return;
+  var o=$("#o"),antes=o.value,pedido=Object.assign({},cart),nombre=$("#n").value.trim();
+  var hay=hayPausa()?marcas():null,etiquetas=(hay?"PAUSA. ":"")+(invitado()?"INVITADO. ":"");
+  o.value=(etiquetas+antes).trim();
+  setTimeout(function(){
+    o.value=antes;
+    if(Object.keys(cart).length||!Object.keys(pedido).length)return; // no se envió
+    store("fv_prev",{c:pedido,n:nombre,m:hay});store("fv_pausa",{});store("fv_inv",0);
+  },0)},true);
+new MutationObserver(function(){if(!Object.keys(cart).length&&$("#v3").hidden)store("fv_pausa",{})}).observe($("#fq"),{childList:true});
+
+// Franja de bienvenida para quien ya envió un pedido desde este celular
+var prev=store("fv_prev"),visto;
+try{visto=sessionStorage.getItem("fv_hola")}catch(e){}
+if(!prev||!prev.c||!prev.n||visto)return;
+var ks=Object.keys(prev.c).filter(function(k){return L[k]&&OFF.indexOf(L[k].n)<0});
+if(!ks.length)return;
+var total=ks.reduce(function(t,k){return t+L[k].p*prev.c[k]},0);
+var h=document.createElement("aside");h.id="hola";h.setAttribute("aria-label","Bienvenida");
+h.innerHTML='<button type="button" id="hx" aria-label="Cerrar">✕</button><strong></strong><p></p><div id="hf"></div><button type="button" class="btn" id="hr">Repetir pedido · '+fmt(total)+'</button><button type="button" id="hno"></button>';
+var nom=prev.n.split(" ")[0];
+h.querySelector("strong").textContent="¡Hola de nuevo, "+nom+"! 🍓";
+h.querySelector("p").textContent="La última vez pediste: "+ks.map(function(k){return prev.c[k]+" × "+L[k].n}).join(", ");
+h.querySelector("#hno").textContent="No soy "+nom;
+ks.slice(0,4).forEach(function(k,i){
+  var img=$('.card[data-item="'+k.split(".").slice(0,2).join(".")+'"] .tile img');if(!img)return;
+  var f=new Image();f.alt="";f.onerror=function(){f.remove()};f.src=img.src;f.style.animationDelay=(.2+i*.15)+"s";h.querySelector("#hf").appendChild(f)});
+$("#pausa").insertAdjacentElement("beforebegin",h);
+function quitar(){h.remove();try{sessionStorage.setItem("fv_hola","1")}catch(e){}}
+h.querySelector("#hx").onclick=quitar;
+h.querySelector("#hr").onclick=function(){
+  ks.forEach(function(k){cart[k]=Math.min(Math.max(cart[k]||0,prev.c[k]),MAX)});if(prev.m)store("fv_pausa",prev.m);quitar();render();show(1);abrirHoja()};
+h.querySelector("#hno").onclick=function(){
+  ["cust","last","cart","prev","pausa","inv"].forEach(function(k){try{localStorage.removeItem("fv_"+k)}catch(e){}});location.reload()};
 })();
 </script>
+<style>
+#hola{position:relative;max-width:688px;margin:16px 16px 0;padding:14px;text-align:center;background:var(--soft);border:1.5px solid var(--sage);border-radius:20px;animation:hola .5s cubic-bezier(.34,1.4,.64,1)}
+@media (min-width:720px){#hola{margin-left:auto;margin-right:auto}}
+#hola strong{display:block;font:800 1.25rem Fraunces,Georgia,serif;color:var(--sage);padding:0 36px}
+#hola p{margin:4px 0 8px;font-size:.9rem;color:var(--muted)}
+#hf{display:flex;justify-content:center;gap:8px}
+#hf img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #fff;animation:hola .45s cubic-bezier(.34,1.56,.64,1) backwards}
+#hx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:var(--sage);font-size:1.1rem;cursor:pointer}
+#hno{border:0;background:none;color:var(--muted);text-decoration:underline;font:700 .82rem "Nunito Sans",sans-serif;padding:10px;cursor:pointer}
+@keyframes hola{from{opacity:0;transform:translateY(-14px) scale(.92)}}
+@media (prefers-reduced-motion:reduce){#hola,#hf img{animation:none}}
+</style>
 </body>
 </html>
