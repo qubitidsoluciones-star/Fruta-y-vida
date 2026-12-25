@@ -826,6 +826,18 @@ var VOTACION=false; // ponlo en true durante la semana 3
 var P=[["Pausa para dos","Minisúper",2,"https://qubitidsoluciones-star.github.io/Fruta-y-vida/pausa-dos.jpeg"],["Pausa para tres","Junior",3,"https://qubitidsoluciones-star.github.io/Fruta-y-vida/pausa-tres.jpeg"],["Para compartir","Fruta y Vida",1,"https://qubitidsoluciones-star.github.io/Fruta-y-vida/pausa-protagonista.jpeg"]];
 var lista=[],datos=[],SEMANA=7*864e5,URL_PAG="https://qubitidsoluciones-star.github.io/Fruta-y-vida/";
 function clave(n){for(var k in L)if(L[k].n===n)return k}
+function quieto(){return matchMedia("(prefers-reduced-motion:reduce)").matches}
+function marcaOk(b,texto){b.textContent="✓ Agregado";if(!quieto()&&b.animate)b.animate([{scale:"1"},{scale:"1.07"},{scale:"1"}],350);setTimeout(function(){b.textContent=texto},1200)}
+function volar(caja,destino,fin){
+  if(quieto()||!document.body.animate){if(fin)fin();return}
+  var r=caja.getBoundingClientRect(),img=caja.querySelector("img"),v=document.createElement("div");v.className="vuela";
+  if(img&&img.complete&&img.naturalWidth)v.style.backgroundImage='url("'+img.src+'")';else v.textContent="🥗";
+  var x=r.left+r.width/2-36,y=r.top+r.height/2-36;v.style.left=x+"px";v.style.top=y+"px";document.body.appendChild(v);
+  var d=destino.getBoundingClientRect(),enBarra=destino.id==="fab";
+  var dx=(enBarra?innerWidth/2:d.left+d.width/2)-36-x,dy=(enBarra?innerHeight-84:Math.min(d.top-12,innerHeight-72))-y;
+  v.animate([{transform:"none"},{transform:"translate("+dx*.5+"px,"+(dy*.5-90)+"px) scale(1.1)",offset:.45},{transform:"translate("+dx+"px,"+dy+"px) scale(.35)"}],{duration:750,easing:"cubic-bezier(.45,0,.55,1)"}).onfinish=function(){
+    v.remove();destino.animate([{scale:"1"},{scale:"1.06"},{scale:"1"}],350);$("#fq").textContent=$("#fq").textContent;if(fin)fin()};
+}
 function agregar(k,q){cart[k]=Math.min((cart[k]||0)+q,MAX);var m=marcas();m[k]=q;store("fv_pausa",m);render()}
 // Combos agregados desde la campaña: {clave: cantidad mínima}
 function marcas(){var m=store("fv_pausa");return m&&typeof m==="object"?m:{}}
@@ -837,10 +849,19 @@ P.forEach(function(p){
   var k=clave(p[1]);if(!k||OFF.indexOf(p[1])>-1)return;
   var d=document.createElement("div");d.className="pc";
   d.innerHTML='<div class="pf cuad"><span aria-hidden="true">🥗</span><img src="'+p[3]+'" alt="'+p[0]+'" loading="lazy" onerror="this.remove()"></div><strong>'+p[0]+'</strong><small>'+p[2]+' × '+p[1]+'</small><b>'+fmt(L[k].p*p[2])+'</b><button type="button" class="btn">Agregar</button>';
-  d.querySelector("button").onclick=function(){agregar(k,p[2]);show(1);abrirHoja()};
+  var bt=d.querySelector("button");bt.onclick=function(){if(bt.disabled)return;bt.disabled=true;agregar(k,p[2]);marcaOk(bt,"Agregar");beep(600);volar(d.querySelector(".pf"),$("#fab"),function(){bt.disabled=false;show(1);abrirHoja()})};
   d.onclick=function(e){if(!e.target.closest("button"))abrirCombos(lista.indexOf(d))};
   lista.push(d);datos.push({p:p,k:k});
   $("#pcombos").appendChild(d)});
+
+// Entrada de las tarjetas de combos
+if("IntersectionObserver" in window&&!quieto()&&document.body.animate){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;io.unobserve(e.target);
+    e.target.animate([{opacity:0,translate:"0 26px"},{opacity:1,translate:"0 0"}],{duration:420,delay:lista.indexOf(e.target)*90,fill:"backwards",easing:"cubic-bezier(.22,1,.36,1)"});
+  })},{threshold:.15});
+  lista.forEach(function(d){io.observe(d)});
+}
 
 // Carrusel de combos
 var pfi=$("#pfi"),ptr=$("#ptr");
@@ -851,14 +872,14 @@ function pinta(){
   $("#pnum").textContent=(n+1)+" de "+datos.length;
   [].forEach.call($("#ptabs").children,function(b,i){b.setAttribute("aria-current",i===n)});
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  [].forEach.call(ptr.children,function(s,i){var a=Math.min(Math.abs(i-ptr.scrollLeft/w),1),f=s.querySelector(".big");f.style.transform="scale("+(1-a*.18)+")";f.style.opacity=1-a*.55});
+  [].forEach.call(ptr.children,function(s,i){var a=Math.min(Math.abs(i-ptr.scrollLeft/w),1),f=s.querySelector(".big");var d=Math.max(-1,Math.min(i-ptr.scrollLeft/w,1));f.style.transform="scale("+(1-a*.18)+") rotate("+d*3+"deg)";[].forEach.call(s.children,function(x){if(x!==f){x.style.transform="translateX("+d*50+"px)";x.style.opacity=1-a}});f.style.opacity=1-a*.55});
 }
 datos.forEach(function(x,i){
   var p=x.p,desc=$('.card[data-item="'+x.k.split(".").slice(0,2).join(".")+'"] .info p');
   var s=document.createElement("div");s.className="slide";
   s.innerHTML='<div class="big"><span aria-hidden="true">🥗</span><img src="'+p[3]+'" alt="'+p[0]+'" loading="lazy" onerror="this.remove()"></div><h3>'+p[0]+'</h3><p><b>'+p[2]+' × '+p[1]+'</b></p><p>'+(desc?desc.textContent:"")+'</p><div class="row"><b>'+fmt(L[x.k].p*p[2])+'</b></div><button type="button" class="btn">Agregar combo</button>';
   var b=s.querySelector("button");
-  b.onclick=function(){agregar(x.k,p[2]);toast("Agregado ✓ "+p[0]);beep(600);b.textContent="✓ Agregado";setTimeout(function(){b.textContent="Agregar combo"},1200)};
+  b.onclick=function(){agregar(x.k,p[2]);toast("Agregado ✓ "+p[0]);beep(600);marcaOk(b,"Agregar combo");volar(s.querySelector(".big"),$("#pver"))};
   ptr.appendChild(s);
   var t=document.createElement("button");t.type="button";t.textContent=p[0];t.onclick=function(){ir(i,true)};$("#ptabs").appendChild(t)});
 function abrirCombos(i){pfi.classList.add("open");document.body.classList.add("lock");ir(i);pinta()}
@@ -924,7 +945,12 @@ h.querySelector("#hno").onclick=function(){
 </style>
 <!-- Estilos del carrusel de combos -->
 <style>
-.pc{cursor:pointer}
+.pc{cursor:pointer;transition:scale .15s}
+.pc:active:not(:has(.btn:active)){scale:.97}
+.pc .pf img{transition:scale .5s cubic-bezier(.22,1,.36,1)}
+.pc:active .pf img{scale:1.1}
+@media (hover:hover){.pc:hover .pf img{scale:1.1}}
+@media (prefers-reduced-motion:reduce){.pc,.pc .pf img{transition:none}}
 #pfi{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center;background:rgba(16,28,22,.7);opacity:0;visibility:hidden;transition:opacity .36s,visibility .36s}
 #pfi.open{opacity:1;visibility:visible}
 #pfi .fbox{transform:translateY(100%)}
