@@ -124,6 +124,31 @@ html{scroll-behavior:smooth}
   <span class="badge" id="op"></span>
   <div class="acts"><a href="https://wa.me/573013833399" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:+573013833399">📞 301 383 3399</a><a href="https://www.google.com/maps/search/?api=1&query=Calle+32+Sur+%2322-45%2C+Quiroga%2C+Bogot%C3%A1" target="_blank" rel="noopener">📍 Cómo llegar</a><button id="snd" type="button"></button></div>
 </header>
+<!-- Campaña: La pausa de las 3 -->
+<style>
+#pausa{max-width:720px;margin:18px auto 0;padding:0 16px;text-align:center}
+#pausa h2{margin:12px 0 2px;font-size:1.9rem}
+#pausa>p{margin:0 0 10px;color:var(--muted);font-weight:700}
+.pf{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:18px;background:var(--soft);font-size:2.6rem}
+.pf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf.ancha{aspect-ratio:3/2}.pf.cuad{aspect-ratio:1}
+#pcombos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pc{display:flex;flex-direction:column;gap:5px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--shadow)}
+.pc small{color:var(--muted);font-weight:700}
+.pc b{color:var(--sage);font-size:1.15rem}
+.pc .btn{margin-top:auto;padding:11px}
+#pausa a.btn{display:block;text-decoration:none}
+.pvoto{display:flex;gap:8px}
+</style>
+<section id="pausa" aria-label="La pausa de las 3">
+  <div class="pf ancha"><span aria-hidden="true">🍓🥝</span><img src="pausa-portada.jpg" alt="Dos ensaladas de frutas para compartir" onerror="this.remove()"></div>
+  <h2>La pausa de las 3</h2>
+  <p>La fruta nos reúne. ¿Con quién la vas a compartir?</p>
+  <div id="pcombos"></div>
+  <a class="btn alt" id="pinvita" target="_blank" rel="noopener">💬 Invita a alguien</a>
+  <div id="pvota" hidden><p><b>¿Qué quieres en la próxima pausa?</b></p><div class="pvoto"></div></div>
+  <a class="btn alt" href="#q">Ver toda la carta ↓</a>
+</section>
 <div class="sb"><input id="q" type="search" placeholder="Buscar: waffle, fresas, ensalada…" aria-label="Buscar productos"><button id="rcv" class="rcv" type="button" hidden>↩ Recuperar mi último pedido</button></div>
 <nav id="chips" aria-label="Categorías"></nav>
 <p class="pista">👆 Toca un producto para ver la foto en grande</p>
@@ -784,6 +809,31 @@ function carrusel(){
 function pedir(){if(!pend2){pend2=true;requestAnimationFrame(carrusel)}}
 tr.addEventListener("scroll",pedir,{passive:true});
 new MutationObserver(pedir).observe(tr,{childList:true});
+})();
+</script>
+<script>
+(function(){
+var VOTACION=false; // ponlo en true durante la semana 3
+var P=[["Pausa para dos","Minisúper",2,"pausa-dos.jpg"],["Pausa para tres","Junior",3,"pausa-tres.jpg"],["Para compartir","Fruta y Vida",1,"pausa-protagonista.jpg"]];
+var marca=store("fv_pausa")===true;
+function clave(n){for(var k in L)if(L[k].n===n)return k}
+function marcar(v){marca=v;store("fv_pausa",v)}
+P.forEach(function(p){
+  var k=clave(p[1]);if(!k||OFF.indexOf(p[1])>-1)return;
+  var d=document.createElement("div");d.className="pc";
+  d.innerHTML='<div class="pf cuad"><span aria-hidden="true">🥗</span><img src="'+p[3]+'" alt="'+p[0]+'" loading="lazy" onerror="this.remove()"></div><strong>'+p[0]+'</strong><small>'+p[2]+' × '+p[1]+'</small><b>'+fmt(L[k].p*p[2])+'</b><button type="button" class="btn">Agregar</button>';
+  d.querySelector("button").onclick=function(){
+    cart[k]=Math.min((cart[k]||0)+p[2],MAX);marcar(true);render();show(1);abrirHoja()};
+  $("#pcombos").appendChild(d)});
+$("#pinvita").href="https://wa.me/?text="+encodeURIComponent("¿Hacemos la pausa de las 3? 🍓 Pidamos algo fresco en Fruta y Vida: https://qubitidsoluciones-star.github.io/Fruta-y-vida/");
+if(VOTACION){$("#pvota").hidden=false;["Fresas","Kiwi"].forEach(function(f){
+  $(".pvoto").insertAdjacentHTML("beforeend",'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+WA+'?text='+encodeURIComponent("PAUSA: mi voto es "+f)+'">'+f+'</a>')})}
+// Marca PAUSA en la nota del pedido, sin que el cliente la escriba
+document.addEventListener("submit",function(e){
+  if(e.target.id!=="v2"||!marca)return;
+  var o=$("#o"),antes=o.value;o.value=("PAUSA. "+antes).trim();
+  setTimeout(function(){o.value=antes},0)},true);
+new MutationObserver(function(){if(!Object.keys(cart).length)marcar(false)}).observe($("#fq"),{childList:true});
 })();
 </script>
 </body>
