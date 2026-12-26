@@ -536,7 +536,7 @@ addEventListener("popstate",function(){
 <p><b>Uso de la página:</b> sirve para consultar la carta y armar pedidos. Precios, disponibilidad y entrega los confirma el negocio por WhatsApp.</p>
 <p><b>Qué pedimos:</b> nombre, celular, dirección y referencias para domicilios, y la nota que escribas.</p>
 <p><b>Para qué:</b> solo para preparar, confirmar y entregar tu pedido.</p>
-<p><b>En tu celular:</b> se guarda tu último pedido para saludarte y ayudarte a repetirlo, y si llegaste por una invitación, para indicarlo en tu pedido. Puedes borrarlo cuando quieras.</p>
+<p><b>En tu celular:</b> se guardan tus favoritos y tu último pedido para saludarte y ayudarte a repetirlo, y si llegaste por una invitación, para indicarlo en tu pedido. Puedes borrarlo cuando quieras.</p>
 <p><b>Dónde quedan:</b> en el chat de WhatsApp del negocio y en este celular. La página no tiene base de datos propia.</p>
 <p><b>Tus derechos:</b> puedes consultar, corregir o pedir que borren tus datos, y retirar tu autorización, escribiendo al WhatsApp del negocio.</p>
 <button type="button" id="borrar">Borrar mis datos de este celular</button></details>
@@ -554,7 +554,7 @@ $("#leer").onclick=function(){$("#sheet").classList.remove("open");document.body
 var b=$("#borrar"),armado;
 b.onclick=function(){
   if(!armado){armado=true;b.textContent="¿Seguro? Toca de nuevo para borrar";setTimeout(function(){armado=false;b.textContent="Borrar mis datos de este celular"},3000);return}
-  try{["cust","last","cart","prev","pausa","inv"].forEach(function(k){localStorage.removeItem("fv_"+k)})}catch(e){}
+  try{["cust","last","cart","prev","pausa","inv","fav"].forEach(function(k){localStorage.removeItem("fv_"+k)})}catch(e){}
   location.reload();
 };
 })();
@@ -928,7 +928,7 @@ h.querySelector("#hx").onclick=quitar;
 h.querySelector("#hr").onclick=function(){
   ks.forEach(function(k){cart[k]=Math.min(Math.max(cart[k]||0,prev.c[k]),MAX)});if(prev.m)store("fv_pausa",prev.m);quitar();render();show(1);abrirHoja()};
 h.querySelector("#hno").onclick=function(){
-  ["cust","last","cart","prev","pausa","inv"].forEach(function(k){try{localStorage.removeItem("fv_"+k)}catch(e){}});location.reload()};
+  ["cust","last","cart","prev","pausa","inv","fav"].forEach(function(k){try{localStorage.removeItem("fv_"+k)}catch(e){}});location.reload()};
 })();
 </script>
 <style>
@@ -1015,6 +1015,64 @@ if(minimo<Infinity)$("#pcombos").insertAdjacentHTML("beforebegin",'<p><b>Compart
 </style>
 <script>
 document.querySelector("#pcombos").insertAdjacentHTML("afterend",'<details id="historia"><summary>Son las 3. ¿A quién invitas?</summary><h3>La hora en que volvemos a vernos</h3><p>A las 3, el día pesa.<br>El desayuno quedó lejos, la noche todavía no llega<br>y cada quien sigue metido en lo suyo.</p><p>Pero basta con que alguien diga: «¿Hacemos la pausa?»</p><p>Entonces se corre una silla.<br>Aparece una segunda cuchara.<br>Alguien cuenta lo que no había contado<br>y alguien se ríe por primera vez en el día.</p><p>La fruta es la excusa.<br>Lo que se comparte es el rato.</p><p>No hace falta un cumpleaños ni una fecha especial.<br>Solo una hora, una mesa y alguien a quien quieras ver.</p><p><b>Son las 3. ¿A quién vas a invitar?</b></p><p>Fruta y Vida. La fruta nos reúne.</p></details>');
+</script>
+<!-- Favoritos, pedidos recientes y antojos -->
+<style>
+#antojos{display:flex;gap:8px;overflow-x:auto;max-width:720px;margin:12px auto 0;padding:0 16px 4px;scrollbar-width:none}
+#antojos button{flex:none;min-height:42px;padding:0 14px;border:1.5px solid var(--sage);border-radius:99px;background:var(--card);color:var(--sage);font:800 .86rem "Nunito Sans",sans-serif;cursor:pointer}
+#antojos button[aria-pressed="true"]{background:var(--sage);color:var(--sagefg)}
+.card .info{position:relative}.card .info>h3{padding-right:44px}
+.fav{position:absolute;top:-8px;right:-6px;width:44px;height:44px;border:0;background:none;color:var(--sage);font-size:1.5rem;cursor:pointer}
+#sinfav{text-align:center;color:var(--muted);font-weight:700;padding:0 16px}
+</style>
+<p id="sinfav" role="status" hidden></p>
+<script>
+(function(){
+var F=[["fav","♥ Favoritos"],["rec","🕘 Lo que pediste"],["hel","🍨 Con helado"],["fru","🥝 Solo fruta"],["dul","🧇 Dulce"],["com","🤝 Para compartir"]];
+var activo=null,favs=store("fv_fav")||[],cards=[].slice.call($$("#menu .card")),aviso=$("#sinfav");
+function nombre(c){return c.querySelector("h3").textContent}
+function desc(c){return c.querySelector(".info>p").textContent.toLowerCase()}
+function recientes(){var p=store("fv_prev");return p&&p.c?Object.keys(p.c).map(function(k){return k.split(".").slice(0,2).join(".")}):[]}
+var cumple={
+  fav:function(c){return favs.indexOf(nombre(c))>-1},
+  rec:function(c){return recientes().indexOf(c.dataset.item)>-1},
+  hel:function(c){var d=desc(c);return /helado/.test(d)&&!/ni helado/.test(d)},
+  fru:function(c){return nombre(c)==="Natural, solo fruta"},
+  dul:function(c){return c.parentNode.id==="c1"},
+  com:function(c){return ["Fruta y Vida","Súper especial"].indexOf(nombre(c))>-1}
+};
+$("#menu").insertAdjacentElement("beforebegin",aviso);
+$(".sb").insertAdjacentHTML("afterend",'<div id="antojos" role="group" aria-label="Elige tu antojo">'+F.map(function(f){return '<button type="button" data-f="'+f[0]+'" aria-pressed="false">'+f[1]+'</button>'}).join("")+'</div>');
+function marcar(){[].forEach.call($("#antojos").children,function(b){b.setAttribute("aria-pressed",b.dataset.f===activo)})}
+function filtrar(){
+  var n=0;
+  $$("main section").forEach(function(s){var m=0;
+    s.querySelectorAll(".card").forEach(function(c){var v=!activo||cumple[activo](c);c.hidden=!v;if(v)m++});
+    s.hidden=!m;n+=m});
+  aviso.hidden=!!n;
+  aviso.textContent=activo==="fav"?"Toca ♡ en un producto para guardarlo aquí.":activo==="rec"?"Aquí verás lo que pidas desde este celular.":"";
+  marcar();spy();
+}
+$("#antojos").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  activo=activo===b.dataset.f?null:b.dataset.f;
+  if(activo){$("#q").value="";$("#nada").hidden=true}
+  filtrar();
+};
+$("#q").addEventListener("input",function(){activo=null;aviso.hidden=true;marcar()});
+cards.forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="fav";
+  function pinta(){var si=favs.indexOf(nombre(c))>-1;b.textContent=si?"♥":"♡";b.setAttribute("aria-pressed",si);b.setAttribute("aria-label",(si?"Quitar de favoritos: ":"Guardar en favoritos: ")+nombre(c))}
+  b.onclick=function(e){
+    e.stopPropagation();
+    var i=favs.indexOf(nombre(c));if(i<0)favs.push(nombre(c));else favs.splice(i,1);
+    store("fv_fav",favs);pinta();
+    if(b.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)b.animate([{scale:"1"},{scale:"1.4"},{scale:"1"}],350);
+    if(activo==="fav")filtrar();
+  };
+  pinta();c.querySelector(".info").appendChild(b);
+});
+})();
 </script>
 </body>
 </html>
