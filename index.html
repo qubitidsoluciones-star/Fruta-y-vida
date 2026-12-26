@@ -1074,5 +1074,111 @@ cards.forEach(function(c){
 });
 })();
 </script>
+<!-- Portada compacta, barra única y modo claro -->
+<style>
+.hero{text-align:left;padding:14px 16px 16px;border-radius:0 0 24px 24px;display:flex;flex-direction:column}
+.hero .fr1{display:none}
+.hero #op{order:-1;align-self:flex-start;margin:0 0 6px;font-size:.76rem;padding:3px 10px}
+.hero h1{font-size:2rem;margin:0}
+.hero p{margin:3px 0 0;font-size:.86rem;font-weight:700}
+.hero .acts{justify-content:flex-start;margin-top:10px;gap:8px}
+.hero .acts a,.hero .acts button{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.1rem;overflow:hidden}
+.hero .acts a.wa{width:auto;padding:0 14px;display:flex;align-items:center;font-size:.86rem}
+.hero #como{display:none}
+.hero .acts{gap:6px;flex-wrap:nowrap}
+.hero .acts a.wa{padding:0 10px;white-space:nowrap}
+.hero p:last-of-type{font-size:.78rem}
+#barra{position:sticky;top:env(safe-area-inset-top,0px);z-index:12;background:var(--nav);border-bottom:1px solid var(--line);padding-top:8px}
+#barra .sb{margin:0 auto}
+#barra .sb input{padding:10px 16px}
+#barra #nw{position:static;margin:0;border:0}
+#fila{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;align-items:center}
+#fila::-webkit-scrollbar{display:none}
+#fila #chips{flex:none;overflow:visible;padding:8px}
+#fila #antojos{flex:none;overflow:visible;margin:0;padding:0 16px 0 0;max-width:none}
+#barra #mas{display:none!important}
+html{scroll-padding-top:128px}
+</style>
+<script>
+(function(){
+var hero=$(".hero"),ps=hero.querySelectorAll("p");
+ps[1].textContent="Calle 32 Sur # 22-45, Quiroga · Lun–Sáb 11 am – 9 pm";
+// Botones como iconos (WhatsApp conserva el texto)
+[].forEach.call($$(".hero .acts > *"),function(b){
+  var t=b.textContent.trim();
+  if(/WhatsApp/.test(t)){b.classList.add("wa");return}
+  if(b.id==="snd")return;
+  b.setAttribute("aria-label",t.replace(/^\S+\s*/,""));b.title=b.getAttribute("aria-label");b.textContent=t.split(" ")[0];
+});
+var snd=$("#snd");
+function icono(){var t=snd.textContent;if(t.indexOf(" ")<0)return;snd.setAttribute("aria-label",t.indexOf("🔊")===0?"Apagar sonido":"Activar sonido");snd.textContent=t.split(" ")[0]}
+new MutationObserver(icono).observe(snd,{childList:true});icono();
+// Modo claro / oscuro
+var reglas=[];
+[].forEach.call(document.styleSheets,function(h){try{[].forEach.call(h.cssRules,function(r){if(r.media&&/prefers-color-scheme:\s*dark/.test(r.media.mediaText))reglas.push(r)})}catch(e){}});
+var sistema=matchMedia("(prefers-color-scheme: dark)");
+var tema=store("fv_tema2")||(sistema.matches?"oscuro":"claro");
+sistema.addEventListener("change",function(e){if(!store("fv_tema2")){tema=e.matches?"oscuro":"claro";pintar()}});
+var bt=document.createElement("button");bt.type="button";bt.id="tema";hero.querySelector(".acts").appendChild(bt);
+function pintar(){
+  var oscuro=tema==="oscuro";
+  reglas.forEach(function(r){r.media.mediaText=oscuro?"all":"not all"});
+  document.documentElement.style.colorScheme=oscuro?"dark":"light";
+  bt.textContent=oscuro?"☀️":"🌙";bt.setAttribute("aria-label",oscuro?"Cambiar a modo claro":"Cambiar a modo oscuro");
+}
+bt.onclick=function(){tema=tema==="oscuro"?"claro":"oscuro";store("fv_tema2",tema);pintar()};
+pintar();
+// Barra única: buscador, secciones y antojos
+var sb=$(".sb"),nw=$("#nw"),chips=$("#chips"),ant=$("#antojos");
+var barra=document.createElement("div");barra.id="barra";hero.insertAdjacentElement("afterend",barra);
+barra.appendChild(sb);barra.appendChild(nw);
+barra.insertAdjacentElement("afterend",$("#rcv"));
+var fila=document.createElement("div");fila.id="fila";nw.insertBefore(fila,chips);fila.appendChild(chips);fila.appendChild(ant);
+// Al buscar o filtrar, la campaña se guarda para que se vean los resultados
+function campaña(){
+  var activo=!!$("#q").value.trim()||!!ant.querySelector('[aria-pressed="true"]');
+  $("#pausa").hidden=activo;var h=$("#hola");if(h)h.hidden=activo;
+}
+$("#q").addEventListener("input",campaña);
+ant.addEventListener("click",function(){campaña();if(scrollY>barra.offsetTop)scrollTo({top:barra.offsetTop,behavior:"instant"})});
+chips.addEventListener("click",function(){fila.scrollTo({left:0,behavior:"smooth"})});
+})();
+</script>
+<!-- Deshacer conserva la marca PAUSA y la barra se desplaza con el mouse en PC -->
+<script>
+(function(){
+var marca;
+document.addEventListener("click",function(e){
+  var c=e.target.closest("#clr");if(c&&c.classList.contains("arm"))marca=store("fv_pausa");
+  if(e.target.closest("#deshacer button")&&marca)store("fv_pausa",marca);
+},true);
+var f=$("#fila");
+f.addEventListener("wheel",function(e){
+  if(f.scrollWidth<=f.clientWidth||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  e.preventDefault();f.scrollLeft+=e.deltaY;
+},{passive:false});
+})();
+</script>
+<!-- Iconos al costado derecho de la portada -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+.hero>*{grid-column:1/-1}
+.hero #op{grid-area:1/1/2/2;order:0;margin:0;justify-self:start;align-self:center}
+.hero .acts{grid-area:1/2/2/3;margin:0;gap:4px;justify-content:flex-end}
+.hero .acts a,.hero .acts button,.hero .acts a.wa{width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:1.1rem}
+.hero .acts a[href^="tel"],.hero #como{display:none}
+.hero h1{margin-top:6px}
+.hero .tel{color:inherit;white-space:nowrap}
+@media (min-width:560px){.hero #op{grid-area:1/1/2/2}.hero h1{grid-column:1}.hero .acts{grid-area:1/2/3/3;align-self:start;gap:8px}}
+</style>
+<script>
+(function(){
+var acts=$(".hero .acts"),wa=acts.querySelector("a.wa"),mapa=acts.querySelector('a[href*="maps"]');
+wa.textContent="💬";wa.setAttribute("aria-label","Escribir por WhatsApp");wa.title="WhatsApp";
+acts.insertBefore(mapa,wa);
+var ps=document.querySelectorAll(".hero p");
+ps[ps.length-1].insertAdjacentHTML("beforeend",' · <a class="tel" href="tel:+573013833399">📞 301 383 3399</a>');
+})();
+</script>
 </body>
 </html>
