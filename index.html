@@ -963,5 +963,46 @@ h.querySelector("#hno").onclick=function(){
 #ptr .big{height:clamp(140px,calc(100vh - 500px),320px)}
 #ptr .big img{object-fit:contain}
 </style>
+<!-- Total con domicilio en el carrito y precio por persona -->
+<style>
+#entrega{display:flex;gap:8px;margin:12px 0 4px}
+#entrega button{flex:1;min-height:44px;border:1.5px solid var(--sage);border-radius:14px;background:var(--card);color:var(--sage);font:800 .92rem "Nunito Sans",sans-serif;cursor:pointer}
+#entrega button[aria-pressed="true"]{background:var(--sage);color:var(--sagefg)}
+#resumen .line{font-weight:600}
+#sub,#ft,#resumen,#res,.pc b{font-variant-numeric:tabular-nums}
+.porp{color:var(--muted);font-weight:800;font-size:.84rem}
+</style>
+<script>
+(function(){
+var sub=$("#sub").parentNode,nota=$("#v1>.note");
+if(nota)nota.hidden=true;
+sub.insertAdjacentHTML("afterend",'<div id="entrega" role="group" aria-label="Forma de entrega"><button type="button" data-t="Domicilio">Domicilio</button><button type="button" data-t="Recoger en el local">Recoger</button></div><div id="resumen" aria-live="polite"></div>');
+function pinta(){
+  var dom=isDom(),t=sum(),d=dom&&t?DOM:0;
+  [].forEach.call($("#entrega").children,function(b){b.setAttribute("aria-pressed",(b.dataset.t==="Domicilio")===dom)});
+  $("#resumen").innerHTML='<div class="line"><span>Domicilio</span><span>'+(dom?fmt(d):"Sin costo")+'</span></div><div class="tot"><span>Total</span><span>'+fmt(t+d)+'</span></div>';
+}
+$("#entrega").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  $$("input[name=t]").forEach(function(r){r.checked=r.value===b.dataset.t});
+  res();pinta();
+};
+$$("input[name=t]").forEach(function(r){r.addEventListener("change",pinta)});
+new MutationObserver(pinta).observe($("#lines"),{childList:true});
+pinta();
+
+// Precio por persona, calculado con los precios actuales
+var minimo=Infinity;
+function porPersona(donde,texto,precio){
+  var m=texto&&texto.textContent.match(/^(\d+) ×/),n=m?+m[1]:0;
+  if(n<2)return;
+  var v=Math.round(+precio.textContent.replace(/\D/g,"")/n);minimo=Math.min(minimo,v);
+  precio.insertAdjacentHTML("afterend",' <span class="porp">'+fmt(v)+' por persona</span>');
+}
+$$("#pcombos .pc").forEach(function(c){porPersona(c,c.querySelector("small"),c.querySelector("b"))});
+$$("#ptr .slide").forEach(function(s){porPersona(s,s.querySelector("p b"),s.querySelector(".row b"))});
+if(minimo<Infinity)$("#pcombos").insertAdjacentHTML("beforebegin",'<p><b>Compartan la pausa desde '+fmt(minimo)+' cada uno</b></p>');
+})();
+</script>
 </body>
 </html>
