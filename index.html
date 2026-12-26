@@ -1004,5 +1004,17 @@ $$("#ptr .slide").forEach(function(s){porPersona(s,s.querySelector("p b"),s.quer
 if(minimo<Infinity)$("#pcombos").insertAdjacentHTML("beforebegin",'<p><b>Compartan la pausa desde '+fmt(minimo)+' cada uno</b></p>');
 })();
 </script>
+<!-- Historia plegada, combo ancho y portada más corta -->
+<style>
+#pausa .pf.ancha{aspect-ratio:2/1}
+#pcombos .pc:last-child:nth-child(odd){grid-column:1/-1}
+#pcombos .pc:last-child:nth-child(odd) .pf{aspect-ratio:2/1}
+#historia{margin:14px 0 0;padding:0 16px;border:1.5px solid var(--line);border-radius:20px;background:var(--soft)}
+#historia summary{padding:14px 0;font-weight:800;color:var(--sage);cursor:pointer}
+#historia h3{font:800 1.3rem Fraunces,Georgia,serif;color:var(--sage)}
+</style>
+<script>
+document.querySelector("#pcombos").insertAdjacentHTML("afterend",'<details id="historia"><summary>Son las 3. ¿A quién invitas?</summary><h3>La hora en que volvemos a vernos</h3><p>A las 3, el día pesa.<br>El desayuno quedó lejos, la noche todavía no llega<br>y cada quien sigue metido en lo suyo.</p><p>Pero basta con que alguien diga: «¿Hacemos la pausa?»</p><p>Entonces se corre una silla.<br>Aparece una segunda cuchara.<br>Alguien cuenta lo que no había contado<br>y alguien se ríe por primera vez en el día.</p><p>La fruta es la excusa.<br>Lo que se comparte es el rato.</p><p>No hace falta un cumpleaños ni una fecha especial.<br>Solo una hora, una mesa y alguien a quien quieras ver.</p><p><b>Son las 3. ¿A quién vas a invitar?</b></p><p>Fruta y Vida. La fruta nos reúne.</p></details>');
+</script>
 </body>
 </html>
