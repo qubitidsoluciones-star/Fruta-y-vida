@@ -1092,12 +1092,8 @@ cards.forEach(function(c){
 #barra .sb{margin:0 auto}
 #barra .sb input{padding:10px 16px}
 #barra #nw{position:static;margin:0;border:0}
-#fila{display:flex;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;align-items:center}
-#fila::-webkit-scrollbar{display:none}
-#fila #chips{flex:none;overflow:visible;padding:8px}
-#fila #antojos{flex:none;overflow:visible;margin:0;padding:0 16px 0 0;max-width:none}
 #barra #mas{display:none!important}
-html{scroll-padding-top:128px}
+html{scroll-padding-top:176px}
 </style>
 <script>
 (function(){
@@ -1133,7 +1129,7 @@ var sb=$(".sb"),nw=$("#nw"),chips=$("#chips"),ant=$("#antojos");
 var barra=document.createElement("div");barra.id="barra";hero.insertAdjacentElement("afterend",barra);
 barra.appendChild(sb);barra.appendChild(nw);
 barra.insertAdjacentElement("afterend",$("#rcv"));
-var fila=document.createElement("div");fila.id="fila";nw.insertBefore(fila,chips);fila.appendChild(chips);fila.appendChild(ant);
+var nw2=document.createElement("div");nw2.id="nw2";barra.appendChild(nw2);nw2.appendChild(ant);
 // Al buscar o filtrar, la campaña se guarda para que se vean los resultados
 function campaña(){
   var activo=!!$("#q").value.trim()||!!ant.querySelector('[aria-pressed="true"]');
@@ -1141,10 +1137,9 @@ function campaña(){
 }
 $("#q").addEventListener("input",campaña);
 ant.addEventListener("click",function(){campaña();if(scrollY>barra.offsetTop)scrollTo({top:barra.offsetTop,behavior:"instant"})});
-chips.addEventListener("click",function(){fila.scrollTo({left:0,behavior:"smooth"})});
 })();
 </script>
-<!-- Deshacer conserva la marca PAUSA y la barra se desplaza con el mouse en PC -->
+<!-- Deshacer conserva la marca PAUSA -->
 <script>
 (function(){
 var marca;
@@ -1152,11 +1147,6 @@ document.addEventListener("click",function(e){
   var c=e.target.closest("#clr");if(c&&c.classList.contains("arm"))marca=store("fv_pausa");
   if(e.target.closest("#deshacer button")&&marca)store("fv_pausa",marca);
 },true);
-var f=$("#fila");
-f.addEventListener("wheel",function(e){
-  if(f.scrollWidth<=f.clientWidth||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
-  e.preventDefault();f.scrollLeft+=e.deltaY;
-},{passive:false});
 })();
 </script>
 <!-- Iconos al costado derecho de la portada -->
@@ -1169,15 +1159,68 @@ f.addEventListener("wheel",function(e){
 .hero .acts a[href^="tel"],.hero #como{display:none}
 .hero h1{margin-top:6px}
 .hero .tel{color:inherit;white-space:nowrap}
+@media (max-width:420px){.hero .acts a,.hero .acts button,.hero .acts a.wa{width:40px;height:40px}.hero #op{font-size:.68rem;padding:4px 8px;line-height:1.3}}
 @media (min-width:560px){.hero #op{grid-area:1/1/2/2}.hero h1{grid-column:1}.hero .acts{grid-area:1/2/3/3;align-self:start;gap:8px}}
 </style>
 <script>
 (function(){
+var op=$("#op");op.textContent=op.textContent.replace("hasta las ","hasta ").replace("Cerrado ahora · abrimos","Cerrado · abre").replace("a las ","");
 var acts=$(".hero .acts"),wa=acts.querySelector("a.wa"),mapa=acts.querySelector('a[href*="maps"]');
 wa.textContent="💬";wa.setAttribute("aria-label","Escribir por WhatsApp");wa.title="WhatsApp";
 acts.insertBefore(mapa,wa);
 var ps=document.querySelectorAll(".hero p");
 ps[ps.length-1].insertAdjacentHTML("beforeend",' · <a class="tel" href="tel:+573013833399">📞 301 383 3399</a>');
+})();
+</script>
+<!-- Dos filas como en Punto Cervecero: secciones y filtros, con flechas -->
+<style>
+#barra #todas{display:block!important;flex:none;margin-left:8px}
+#barra #mas{display:none!important}
+#barra #nw nav{padding:8px 6px}
+#nw2{display:flex;align-items:center;padding:0 0 8px}
+#barra #antojos{flex:1;min-width:0;max-width:none;margin:0;padding:0 6px;justify-content:safe center}
+.fl{flex:none;width:36px;height:44px;border-radius:18px;border:1.5px solid var(--sage);background:var(--card);color:var(--sage);font:800 1.2rem sans-serif;cursor:pointer}
+.fl.izq{margin-left:6px}.fl.der{margin-right:8px}
+</style>
+<script>
+(function(){
+function flechas(fila,caja){
+  var izq=document.createElement("button"),der=document.createElement("button");
+  [[izq,"izq","‹","Ver anteriores",-1],[der,"der","›","Ver más",1]].forEach(function(d){
+    var b=d[0];b.type="button";b.className="fl "+d[1];b.textContent=d[2];b.setAttribute("aria-label",d[3]);
+    b.onclick=function(){fila.scrollBy({left:d[4]*fila.clientWidth*.7,behavior:"smooth"})}});
+  caja.insertBefore(izq,fila);caja.insertBefore(der,fila.nextSibling);
+  function medir(){
+    izq.hidden=der.hidden=true;
+    var hay=fila.scrollWidth>fila.clientWidth+2;izq.hidden=der.hidden=!hay;
+    var max=fila.scrollWidth-fila.clientWidth;
+    izq.style.visibility=fila.scrollLeft>4?"visible":"hidden";
+    der.style.visibility=fila.scrollLeft<max-4?"visible":"hidden";
+  }
+  var pend;fila.addEventListener("scroll",function(){clearTimeout(pend);pend=setTimeout(medir,80)},{passive:true});
+  addEventListener("resize",medir);addEventListener("load",medir);
+  if(document.fonts)document.fonts.ready.then(medir);
+  medir();
+  fila.addEventListener("wheel",function(e){
+    if(fila.scrollWidth<=fila.clientWidth||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+    e.preventDefault();fila.scrollLeft+=e.deltaY},{passive:false});
+}
+var ant=$("#antojos");
+flechas($("#chips"),$("#nw"));flechas(ant,$("#nw2"));
+// El menú ☰ muestra los filtros y las secciones
+$("#todas").addEventListener("click",function(){
+  $("#slist").insertAdjacentHTML("afterbegin",[].map.call(ant.children,function(b){
+    return '<button type="button" class="btn'+(b.getAttribute("aria-pressed")==="true"?"":" alt")+'" data-a="'+b.dataset.f+'">'+b.textContent+'</button>'}).join(""));
+});
+$("#slist").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;e.stopPropagation();
+  $("#scerrar").click();
+  var f=ant.querySelector('[data-f="'+b.dataset.a+'"]');
+  setTimeout(function(){
+    if(f.getAttribute("aria-pressed")!=="true")f.click();
+    f.scrollIntoView({block:"nearest",inline:"center"});
+  },80);
+});
 })();
 </script>
 </body>
